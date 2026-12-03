@@ -1,0 +1,6 @@
+{
+  "name": "aquila",
+  "version": "0.7.0",
+  "description": "AI development method for Python: plan/tests/implement/review roles, aquila-* commands and guards.",
+  "author": { "name": "Aquila Zimbrao" }
+}

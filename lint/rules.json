@@ -1,0 +1,241 @@
+{
+  "$comment": "Single catalog of aquila-python-ai quality rules, aligned with the Sonar way profile for Python. Each rule is a principle + the Sonar rule when there is a common anchor + its local ruff enforcement (rule codes or prefixes, all built into ruff). Levels: standard ⊂ high. Read with `node .aquila/bin/aquila.mjs lint rules`.",
+  "rules": [
+    {
+      "id": "AQ-PYF-01",
+      "level": "standard",
+      "sonar": "S1481",
+      "title": "Pyflakes: no undefined names, redefinitions, unused imports or variables",
+      "why": "Dead or shadowed names are bugs waiting for a call path; the AI copies them as a pattern.",
+      "enforce": { "ruff": [{ "rule": "F" }] }
+    },
+    {
+      "id": "AQ-VAR-01",
+      "level": "standard",
+      "sonar": "S1172",
+      "title": "No unused function/method arguments (`_` prefix to ignore on purpose)",
+      "why": "An argument nobody reads is a lie in the signature; callers pass data that goes nowhere.",
+      "enforce": { "ruff": [{ "rule": "ARG", "tests": false }] }
+    },
+    {
+      "id": "AQ-LOG-01",
+      "level": "standard",
+      "title": "No `print`/`pprint` outside tests and CLI output: use `logging.getLogger(__name__)`",
+      "why": "Only the logger carries level, context and redaction; print goes nowhere in production.",
+      "enforce": { "ruff": [{ "rule": "T20", "tests": false }] }
+    },
+    {
+      "id": "AQ-DBG-01",
+      "level": "standard",
+      "title": "No `breakpoint()`/`pdb` left in code",
+      "why": "It halts the process in production.",
+      "enforce": { "ruff": [{ "rule": "T10" }] }
+    },
+    {
+      "id": "AQ-CMP-01",
+      "level": "standard",
+      "title": "`is None` / `is not None`, no `== True`, `isinstance` instead of `type(x) == T`",
+      "why": "`==` calls `__eq__`, which a class may override; identity and isinstance say what is meant.",
+      "enforce": { "ruff": [{ "rule": "E711" }, { "rule": "E712" }, { "rule": "E721" }] }
+    },
+    {
+      "id": "AQ-ERR-01",
+      "level": "standard",
+      "title": "No bare or blind `except`; no `except: pass`; re-raise with `raise … from err`",
+      "why": "A swallowed exception is a false success; without `from` the cause is lost from the traceback.",
+      "enforce": {
+        "ruff": [{ "rule": "E722" }, { "rule": "BLE001" }, { "rule": "S110" }, { "rule": "S112" }, { "rule": "B904" }]
+      }
+    },
+    {
+      "id": "AQ-MUT-01",
+      "level": "standard",
+      "title": "No mutable default arguments (`def f(x=[])`)",
+      "why": "The default is created once and shared by every call: state leaks between calls.",
+      "enforce": { "ruff": [{ "rule": "B006" }] }
+    },
+    {
+      "id": "AQ-IMP-01",
+      "level": "standard",
+      "sonar": "S2208",
+      "title": "No wildcard imports",
+      "why": "`from x import *` hides where names come from and breaks unused/undefined-name detection.",
+      "enforce": { "ruff": [{ "rule": "F403" }, { "rule": "F405" }] }
+    },
+    {
+      "id": "AQ-CPX-02",
+      "level": "standard",
+      "sonar": "S3776",
+      "title": "Complexity per function ≤ 15 (mccabe)",
+      "why": "Beyond that a function cannot be read or tested branch by branch; split it.",
+      "enforce": { "ruff": [{ "rule": "C901", "settings": { "lint.mccabe.max-complexity": 15 } }] }
+    },
+    {
+      "id": "AQ-SEC-01",
+      "level": "standard",
+      "sonar": "S1523",
+      "title": "No `eval`/`exec`, no `shell=True`, no `pickle`/unsafe `yaml.load` on untrusted data",
+      "why": "Each one turns input into code execution.",
+      "enforce": {
+        "ruff": [
+          { "rule": "S102" },
+          { "rule": "S307" },
+          { "rule": "S301" },
+          { "rule": "S506" },
+          { "rule": "S602" },
+          { "rule": "S604" },
+          { "rule": "S605" }
+        ]
+      }
+    },
+    {
+      "id": "AQ-SEC-02",
+      "level": "standard",
+      "sonar": "S2077",
+      "title": "SQL only with bound parameters, never built from strings",
+      "why": "String-built SQL is the injection; the driver's parameters are the fix.",
+      "enforce": { "ruff": [{ "rule": "S608" }] }
+    },
+    {
+      "id": "AQ-SEC-03",
+      "level": "standard",
+      "sonar": "S2068",
+      "title": "No hard-coded passwords, tokens or keys",
+      "why": "A secret in the repository is a leaked secret; it comes from the environment/settings.",
+      "enforce": { "ruff": [{ "rule": "S105", "tests": false }, { "rule": "S106", "tests": false }, { "rule": "S107", "tests": false }] }
+    },
+    {
+      "id": "AQ-SEC-04",
+      "level": "standard",
+      "sonar": "S4790",
+      "title": "No MD5/SHA-1 for security; TLS certificates verified; HTTP calls with a timeout",
+      "why": "Weak hashes are forgeable, `verify=False` invites MITM and a call without timeout hangs a worker forever.",
+      "enforce": { "ruff": [{ "rule": "S324" }, { "rule": "S501" }, { "rule": "S113" }] }
+    },
+    {
+      "id": "AQ-TYP-01",
+      "level": "standard",
+      "title": "No explicit `Any` in annotations",
+      "why": "An explicit type is the contract the type checker and the AI check; `Any` switches checking off.",
+      "enforce": { "ruff": [{ "rule": "ANN401", "tests": false }] }
+    },
+    {
+      "id": "AQ-CFG-01",
+      "level": "standard",
+      "title": "Environment variables only in the settings/config module (`lint.options.configPaths`)",
+      "why": "`os.environ` scattered in the code hides configuration and breaks tests; read it once, validated, in settings."
+    },
+    {
+      "id": "AQ-TST-01",
+      "level": "standard",
+      "sonar": "S2699",
+      "title": "Every test has at least one explicit assert (or `pytest.raises`)",
+      "why": "A test without an assert only proves the code did not crash."
+    },
+    {
+      "id": "AQ-TST-02",
+      "level": "standard",
+      "sonar": "S1607",
+      "title": "No skipped tests left behind (`@pytest.mark.skip`, `@unittest.skip`, `xfail` without a reason/ticket)",
+      "why": "A skipped test is a hole in the gate nobody sees."
+    },
+    {
+      "id": "AQ-ANN-01",
+      "level": "high",
+      "title": "Public functions are fully annotated (arguments and return)",
+      "why": "Annotations are the API contract; mypy/pyright and the AI read them instead of guessing.",
+      "enforce": { "ruff": [{ "rule": "ANN001", "tests": false }, { "rule": "ANN201", "tests": false }] }
+    },
+    {
+      "id": "AQ-BUG-01",
+      "level": "high",
+      "title": "flake8-bugbear: likely bugs and design problems",
+      "why": "Loop variables captured by closures, `assert False`, `getattr` with a constant, unused loop variables…",
+      "enforce": { "ruff": [{ "rule": "B" }] }
+    },
+    {
+      "id": "AQ-CPX-03",
+      "level": "high",
+      "sonar": "S1066",
+      "title": "Simplify: merged `if`s, ternaries for trivial assignments, `with` for resources, no `else` after `return`",
+      "why": "Less nesting is less to read; the simpler form is the one the next dev expects.",
+      "enforce": {
+        "ruff": [{ "rule": "SIM" }, { "rule": "RET505" }, { "rule": "RET506" }, { "rule": "RET507" }, { "rule": "RET508" }]
+      }
+    },
+    {
+      "id": "AQ-API-01",
+      "level": "high",
+      "title": "Modern syntax for the target version (pyupgrade: `X | None`, f-strings, `super()`…)",
+      "why": "One idiom per thing; ruff only proposes what `ci.python-version` supports.",
+      "enforce": { "ruff": [{ "rule": "UP" }] }
+    },
+    {
+      "id": "AQ-PTH-01",
+      "level": "high",
+      "title": "`pathlib.Path` instead of `os.path` and `open()` string juggling",
+      "why": "Paths as objects avoid separator and join bugs across OSes.",
+      "enforce": { "ruff": [{ "rule": "PTH" }] }
+    },
+    {
+      "id": "AQ-DTZ-01",
+      "level": "high",
+      "title": "Timezone-aware datetimes (`datetime.now(tz=…)`, never naive `utcnow()`)",
+      "why": "Naive datetimes shift silently between servers and daylight-saving changes.",
+      "enforce": { "ruff": [{ "rule": "DTZ" }] }
+    },
+    {
+      "id": "AQ-LOG-02",
+      "level": "high",
+      "title": "Lazy logging arguments (`log.info(\"x %s\", v)`, not f-strings or `%` in the call)",
+      "why": "Formatting runs even when the level is off, and structured handlers lose the arguments.",
+      "enforce": { "ruff": [{ "rule": "G" }] }
+    },
+    {
+      "id": "AQ-TST-03",
+      "level": "high",
+      "title": "Idiomatic pytest: plain `assert`, specific `pytest.raises(…, match=)`, one statement in `raises`, no composite asserts",
+      "why": "pytest's assert rewriting shows the values; a broad `raises` passes on the wrong error.",
+      "enforce": {
+        "ruff": [
+          { "rule": "PT006" },
+          { "rule": "PT009" },
+          { "rule": "PT011" },
+          { "rule": "PT012" },
+          { "rule": "PT015" },
+          { "rule": "PT017" },
+          { "rule": "PT018" },
+          { "rule": "PT027" }
+        ]
+      }
+    },
+    {
+      "id": "AQ-ERA-01",
+      "level": "high",
+      "sonar": "S125",
+      "title": "No commented-out code",
+      "why": "Git keeps the history; commented code rots and confuses the reader and the AI.",
+      "enforce": { "ruff": [{ "rule": "ERA001" }] }
+    },
+    {
+      "id": "AQ-FN-01",
+      "level": "high",
+      "sonar": "S107",
+      "title": "Functions ≤ 5 parameters, ≤ 50 statements, ≤ 12 branches",
+      "why": "Past that a function does more than one thing; extract or pass an object.",
+      "enforce": {
+        "ruff": [
+          { "rule": "PLR0913", "settings": { "lint.pylint.max-args": 5 } },
+          { "rule": "PLR0915", "settings": { "lint.pylint.max-statements": 50 } },
+          { "rule": "PLR0912", "settings": { "lint.pylint.max-branches": 12 } }
+        ]
+      }
+    },
+    {
+      "id": "AQ-TST-04",
+      "level": "high",
+      "title": "Test names say the behavior (`test_rejects_expired_token`), no ticket ids (`lint.options.ticketPattern`)",
+      "why": "The failing test's name is the bug report."
+    }
+  ]
+}

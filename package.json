@@ -1,0 +1,54 @@
+{
+  "name": "aquila-python-ai",
+  "version": "0.7.0",
+  "description": "AI-assisted development method for Python: plan → tests → implement → review, quality gates, docs and adapters for Claude Code, GitHub Copilot and Codex. No package.json needed in the project.",
+  "keywords": [
+    "python",
+    "pytest",
+    "ruff",
+    "ai",
+    "claude-code",
+    "copilot",
+    "codex",
+    "agents",
+    "tdd",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Aquila Zimbrao",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arielzimbrao-dev/aquila-python-ai.git"
+  },
+  "homepage": "https://github.com/arielzimbrao-dev/aquila-python-ai#readme",
+  "bugs": "https://github.com/arielzimbrao-dev/aquila-python-ai/issues",
+  "type": "module",
+  "bin": {
+    "aquila-python-ai": "bin/aquila.mjs"
+  },
+  "files": [
+    "bin/",
+    "core/",
+    "agents/",
+    "adapters/",
+    "skills/",
+    "hooks/",
+    "githooks/",
+    "lint/",
+    "schema/",
+    "stacks/",
+    "templates/",
+    ".claude-plugin/",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "assets/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {},
+  "peerDependenciesMeta": {}
+}

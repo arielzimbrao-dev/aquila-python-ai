@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Contract for docs/ai/aquila.json. `aquila-python-ai check` validates it with a subset of JSON Schema (type, enum, const, properties, additionalProperties, items, required, anyOf, minimum): do not use other keywords. Unknown key = warning; wrong type/value = failure.",
+  "title": "aquila-python-ai — docs/ai/aquila.json",
+  "type": "object",
+  "required": [
+    "version",
+    "project",
+    "stack",
+    "mode",
+    "tools",
+    "gates",
+    "hooks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string"
+    },
+    "stack": {
+      "type": "string",
+      "enum": [
+        "python"
+      ],
+      "description": "Preset name in .aquila/stacks/ (Python only)."
+    },
+    "mode": {
+      "enum": [
+        "local",
+        "team"
+      ],
+      "description": "local generates per-machine adapters; team versions routers/settings for teammates and cloud. Docs/config/CI are always shared. Hooks and plugin install stay local; switching to local does not remove files from the Git index."
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "copilot",
+          "claude",
+          "codex"
+        ]
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "docs": {
+          "type": "string"
+        },
+        "answers": {
+          "type": "string",
+          "description": "Language of answers to the dev (en, pt-BR, pt-PT…)."
+        }
+      }
+    },
+    "srcDirs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "testDirs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "workspaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gates": {
+      "type": "object",
+      "description": "Gate name → command (or { cmd, when }).",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "required": [
+              "cmd"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "cmd": {
+                "type": "string"
+              },
+              "when": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "List of changed-path globs: in CI, the gate runs only when one matches; local hooks do not filter. A string is accepted for backward compatibility and acts only as a legacy note, with no filter."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hooks": {
+      "type": "object",
+      "description": "Phase → gate names (defined in gates).",
+      "additionalProperties": false,
+      "properties": {
+        "pre-commit": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pre-push": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ci": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "description": "Thresholds in % (lines, branches, statements, functions) and whether the tool enforces them.",
+      "properties": {
+        "enforced": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "off",
+            "standard",
+            "high"
+          ]
+        },
+        "engine": {
+          "enum": [
+            "eslint",
+            "ruff",
+            null
+          ]
+        },
+        "pending": {
+          "type": "string"
+        },
+        "testGlobs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "configPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ticketPattern": {
+              "type": "string"
+            },
+            "aliases": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "description": "ESLint rule id → \"off\" | \"warn\" | \"error\" | [severity, ...options]; applied after the level, per project (e.g. { \"curly\": \"off\", \"max-lines-per-function\": [\"error\", { \"max\": 120 }] }).",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "enum": [
+                  "off",
+                  "warn",
+                  "error",
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "baseline": {
+          "type": "string",
+          "description": "Suppressions file of `lint --baseline` (ESLint bulk suppressions), relative to the project; existing violations recorded there do not fail the gate, new ones do. Default docs/ai/lint-baseline.json when the file exists."
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "description": "Settings for the generated GitHub Actions workflow (aquila-gates.yml at the repository root).",
+      "additionalProperties": false,
+      "properties": {
+        "node-version": {
+          "type": "string"
+        },
+        "python-version": {
+          "type": "string",
+          "description": "Python projects: setup-python version of the generated workflow (detected from .python-version / requires-python)."
+        },
+        "install-command": {
+          "type": "string"
+        },
+        "cache": {
+          "enum": [
+            "npm",
+            "pnpm",
+            "yarn"
+          ]
+        },
+        "workflow": {
+          "type": "boolean",
+          "description": "false: no generated workflow (the project has its own pipeline); doctor prints the steps to add to it. Default true."
+        },
+        "env": {
+          "type": "object",
+          "description": "Job environment of the generated workflow (e.g. DATABASE_URL).",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "services": {
+          "type": "object",
+          "description": "Service containers of the generated workflow, so `gate ci` can run the full suite (e.g. { \"postgres\": { \"image\": \"postgres:16\", \"env\": { \"POSTGRES_PASSWORD\": \"postgres\" }, \"ports\": [\"5432:5432\"] } }).",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "image"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "image": {
+                "type": "string"
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              },
+              "ports": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "options": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "description": "Glob → maximum size in characters.",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tracker": {
+          "type": "string"
+        },
+        "environment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "database": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contextSections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prMaxFiles": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum changed files per PR (default 30); above it the agent proposes splitting into incremental PRs."
+        }
+      }
+    },
+    "done": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Definition of done listed in AGENTS.md.",
+      "properties": {
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Gates the agent must leave green before saying done (default hooks.ci). Independent of CI: a gate that needs a local service can stay out of hooks.ci and still be a done criterion."
+        }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autoCommit": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "enum": [
+                "commit",
+                "commit+push"
+              ]
+            }
+          ],
+          "description": "Standing instruction from the project owner, so the agent does not wait to be asked after each green change. true or \"commit\": commit, push only when asked; \"commit+push\": commit and push. Default false."
+        }
+      }
+    }
+  }
+}

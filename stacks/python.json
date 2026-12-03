@@ -1,0 +1,202 @@
+{
+  "name": "python",
+  "detect": [
+    {
+      "file": "pyproject.toml"
+    },
+    {
+      "file": "setup.py"
+    },
+    {
+      "file": "setup.cfg"
+    },
+    {
+      "file": "requirements.txt"
+    },
+    {
+      "file": "Pipfile"
+    }
+  ],
+  "srcDirs": [
+    "src"
+  ],
+  "testDirs": [
+    "tests",
+    "test"
+  ],
+  "lintEngine": "ruff",
+  "gates": {
+    "typecheck": {
+      "python": [
+        {
+          "cmd": "{run}mypy .",
+          "if": [
+            "dep:mypy",
+            "file:mypy.ini",
+            "file:.mypy.ini",
+            "text:[tool.mypy",
+            "text:[mypy"
+          ]
+        },
+        {
+          "cmd": "{run}pyright",
+          "if": [
+            "dep:pyright",
+            "file:pyrightconfig.json",
+            "text:[tool.pyright"
+          ]
+        }
+      ]
+    },
+    "test": {
+      "python": [
+        {
+          "cmd": "{run}pytest",
+          "if": [
+            "dep:pytest",
+            "file:pytest.ini",
+            "file:conftest.py",
+            "file:tests/conftest.py",
+            "text:[tool.pytest",
+            "text:[pytest]"
+          ]
+        },
+        {
+          "cmd": "{run}python -m unittest discover",
+          "if": [
+            "dir:tests",
+            "dir:test"
+          ]
+        }
+      ]
+    },
+    "lint": {
+      "python": [
+        {
+          "cmd": "{run}ruff check .",
+          "if": [
+            "dep:ruff",
+            "file:ruff.toml",
+            "file:.ruff.toml",
+            "text:[tool.ruff"
+          ]
+        },
+        {
+          "cmd": "{run}flake8",
+          "if": [
+            "dep:flake8",
+            "file:.flake8",
+            "text:[flake8]"
+          ]
+        },
+        {
+          "cmd": "{run}pylint --recursive=y .",
+          "if": [
+            "dep:pylint",
+            "file:.pylintrc"
+          ]
+        }
+      ]
+    },
+    "format": {
+      "python": [
+        {
+          "cmd": "{run}ruff format --check .",
+          "if": [
+            "dep:ruff",
+            "file:ruff.toml",
+            "file:.ruff.toml",
+            "text:[tool.ruff"
+          ]
+        },
+        {
+          "cmd": "{run}black --check .",
+          "if": [
+            "dep:black",
+            "text:[tool.black"
+          ]
+        }
+      ]
+    },
+    "coverage": {
+      "python": [
+        {
+          "cmd": "{run}pytest --cov",
+          "if": [
+            "dep:pytest-cov"
+          ]
+        },
+        {
+          "cmd": "{run}coverage run -m pytest && {run}coverage report",
+          "if": [
+            "dep:coverage",
+            "file:.coveragerc",
+            "text:[tool.coverage"
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": {
+    "pre-commit": [
+      "format",
+      "lint"
+    ],
+    "pre-push": [
+      "typecheck",
+      "test"
+    ],
+    "ci": [
+      "typecheck",
+      "lint",
+      "format",
+      "test",
+      "coverage"
+    ]
+  },
+  "coverage": {
+    "lines": 95
+  },
+  "ci": {
+    "node-version": "22",
+    "python-version": "3.12"
+  },
+  "coverageEnforcedIf": [
+    [
+      "pyproject.toml",
+      "fail_under"
+    ],
+    [
+      ".coveragerc",
+      "fail_under"
+    ],
+    [
+      "setup.cfg",
+      "fail_under"
+    ],
+    [
+      "tox.ini",
+      "fail_under"
+    ],
+    [
+      "pytest.ini",
+      "cov-fail-under"
+    ],
+    [
+      "pyproject.toml",
+      "cov-fail-under"
+    ],
+    [
+      "setup.cfg",
+      "cov-fail-under"
+    ]
+  ],
+  "configPaths": [
+    "**/settings.py",
+    "**/settings/**",
+    "**/config.py",
+    "**/config/**",
+    "**/conf.py",
+    "**/__main__.py"
+  ]
+}
